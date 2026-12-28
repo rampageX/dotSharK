@@ -4,6 +4,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish the verified formal release (never overwrite an existing release)'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   windows-integration:
@@ -203,7 +209,7 @@ jobs:
           $notes += "`n`nWindows 10/11 · .NET Framework 4.8。解压后运行 dotSharK.exe（UI 程序集已内嵌，无需外置 DLL）。外部工具不随包提供。`n`nWindows main 构建与回归通过。源码提交：$env:GITHUB_SHA"
           $notes | Set-Content Release-Notes.md -Encoding utf8
       - name: Publish verified formal release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
