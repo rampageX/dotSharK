@@ -1,5 +1,36 @@
-src/bin/
-src/obj/
+# Build outputs
+[Bb]in/
+[Oo]bj/
 *.user
 *.suo
-tools/*.exe
+*.pdb
+
+# Downloaded external tools and generated packages
+/tools/
+/_deps/
+/package/
+/package-light/
+/formal/
+/standalone/
+/verify-formal/
+/verify-download/
+/Screenshots/
+/Screenshots-Stage5/
+*.zip
+
+# Local portable runtime data
+/dotSharK.exe
+/dotSharK.ini
+/Downloads/
+/SilentQueue/
+/Logs/
+/BrowserExtension/NativeMessaging/
+
+# Generated test artifacts
+/Sample.mp4
+/UiV2Stage5Acceptance.exe
+/UiV2Stage6Acceptance.exe
+/DotSharK.UiFoundation.dll
+/UiV2Stage4Preview.exe
+/Release-Notes.md
+/Formal-File-List.txt

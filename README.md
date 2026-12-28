@@ -1,139 +1,54 @@
-# dotSharK 1.0.11
+# dotSharK
 
-dotSharK 是一个轻量的 Windows yt-dlp 图形外壳，使用 **C#、WinForms 和 .NET Framework 4.8** 编写。程序使用暗色界面和绿色强调色，实际解析与下载由用户选择的 yt-dlp 完成。
+轻量级 Windows **yt-dlp 图形界面**，使用 C# / WinForms / .NET Framework 4.8 开发。提供暗黑界面、视频格式选择、播放列表、下载队列、浏览器右键静默下载与便携运行。视频解析和下载由外部 yt-dlp 完成。
 
-## 运行
+- [下载正式版本](https://github.com/rampageX/dotSharK/releases)
+- [更新记录](ChangeLog.md)
+- [Chromium 浏览器扩展说明](BrowserExtension/README.md) · [Firefox / Floorp 扩展说明](BrowserExtensionFirefox/README.md)
 
-- 支持 Windows 10/11，需要 .NET Framework 4.8。
-- 解压发布包后运行 `dotSharK.exe`，不需要安装 Visual Studio。
-- 主界面、配置窗口和 EXE 都使用内嵌的小鲨鱼图标。
+## 功能
 
-## 配置
+- **格式选择**：显示分辨率、编码（AV1 / VP9 / HEVC / H.264）、HDR 类型、帧率、容器及估算大小；默认展示最高三个分辨率档，可取消限制。
+- **播放列表和队列**：单视频或勾选批量下载；支持统一格式、音轨、封装、字幕，实时进度、并发、暂停、继续及重试。暂停保留 yt-dlp 的 `.part` 文件；能否续传取决于网站与协议。
+- **浏览器静默下载**：支持 Chromium 与 Firefox 系浏览器的右键发送及 Native Messaging；浏览器任务进入主队列，使用独立保存目录与编码优先级。
+- **高级网络选项**：主代理、地域验证代理、按站点直连、Cookies、分片并发、aria2c 站点规则和自定义 yt-dlp 参数。
+- **便携暗黑 UI**：单个主程序 EXE（UI DLL 内嵌）、托盘运行、记忆窗口位置和大小、剪贴板链接提示。
+- **工具管理**：按需指定 yt-dlp、FFmpeg / FFprobe、Deno、aria2c，并可在界面检查和更新支持的工具。
 
-在“配置…”中设置外部工具与 yt-dlp 选项：
+## 下载与运行
 
-- 可指定 `yt-dlp.exe`、`ffmpeg.exe`、`ffprobe.exe` 和 `deno.exe` 的路径。路径留空时，程序检查 EXE 同级目录和 `tools` 子目录。
-- 外部工具页提供稳定版、Nightly/Canary 版本检查和更新。更新前会显示本地版本与远端版本，可选择更新、强制更新或取消。更新下载使用主代理；留空路径时写入 EXE 同级 `tools` 子目录。
-- YT-DLP 页可设置 HTTP(S)/SOCKS 代理、地域验证代理、分片并发、同时下载数和 Cookie 来源；两个代理各有独立「启用」开关，关闭后保留地址，旧 INI 默认启用。
-- 外部工具可指定 `aria2c.exe`；「高级下载」可填写按原网页 URL 域名匹配的 aria2c 站点（空格/换行分隔，例如 `youtube.com *.example.com`，普通域名默认包含所有子域名）。
-- 「高级下载」可填 yt-dlp 原生命令行参数，支持带引号的参数值；同名参数会替换 dotSharK 自动参数，分析与下载均生效。
-- 「高级下载 → 以下站点不使用代理」可按域名指定直连站点（例如 `bilibili.com`，自动覆盖所有子域名，按输入网页 URL 而非视频 CDN 匹配）。命中后跳过主代理、地域验证代理；如该站点也使用 aria2c，则显式覆盖 aria2c 的代理配置，保留其它 aria2c 设置。此规则优先于自定义 yt-dlp 的代理项。
-- 中文输出改为原始字节解码：优先严格 UTF-8，若无效则尝试 GB18030，兼容 Windows 平台 yt-dlp/aria2c 的不同控制台编码，避免视频标题与日志出现 `����`。
-- Cookie 可从浏览器配置或 Netscape 格式的 Cookie 文件读取。浏览器配置支持递归搜索；找到多个配置时优先选择 Cookie 数据库最新的一个。
-- 代理配置以 URL 转义文本保存在 EXE 同级 `dotSharK.ini`，可跨用户和电脑携带；如代理含账号密码，请妥善保管此文件。旧 DPAPI 配置在原用户下仍可读取，下次保存转成便携格式。
-- 下载目录可自定义；留空时保存到 EXE 同级的 `Downloads` 目录。
+1. 从 [Releases](https://github.com/rampageX/dotSharK/releases) 下载 Windows 正式发布 ZIP，解压后运行 `dotSharK.exe`。
+2. 系统要求 Windows 10/11 和 .NET Framework 4.8。无需安装 Visual Studio 或外置 UI DLL。
+3. 在「配置 → 外部工具」指定 `yt-dlp.exe`；混流、元数据和字幕处理通常还需要 `ffmpeg.exe` 与 `ffprobe.exe`。按需要配置 Deno 和 aria2c。工具路径留空时会检查主程序目录及 `tools` 子目录。
+4. 选择下载目录、视频格式并开始下载。浏览器右键发送需先按对应扩展说明安装和注册 Native Host。
 
-程序不读取 yt-dlp 外部配置文件，代理、并发、Cookie 与其他下载参数由 dotSharK 传给 yt-dlp。
+**发布包不捆绑外部下载工具**。请从各工具官方来源获取，或使用程序的外部工具更新功能。
 
-## 视频与播放列表
+## 配置与便携数据
 
-- 视频格式列表显示分辨率、视频编码、HDR 类型、帧率、源容器与估算大小；同一分辨率的 AV1、VP9 等编码会分别列出。
-- 视频质量限制默认展示最高的三个不同分辨率档；可在“配置 → 选项”选择 TOP3 或不限制；同分辨率的不同编码与 HDR 选项仍分别保留。
-- 检测到播放列表时，可选择下载单个视频或整个列表；列表项目可勾选，并统一设置质量、音轨、容器和字幕。
-- 播放列表下载会自动建立同名子目录。
-- 主界面显示下载队列、单项与队列实际进度；右键可独立「暂停此项」「继续/重试此项」，其余任务不中断；全队列停止、失败重试和清理功能保留。暂停通过终止当前 yt-dlp 进程实现，保留 .part 临时文件，下次调用 yt-dlp 依其 --continue 默认行为尝试续传（网站/协议可能不支持）。
-- 主窗口位于前台时检测剪贴板中的完整 HTTP/HTTPS 链接，检测到后“分析链接”按钮绿色闪烁；点击按钮会自动填入并分析该链接。失去焦点时停止检测，不会自动开始下载。
-- 浏览器右键发送链接直接加入**原有主界面队列**；来源列标记「浏览器」，同一队列里显示视频标题、进度、完成与失败状态。视频编码可选择 HEVC、VP9、H264 或 AV1；从所选编码开始按列表顺序循环查找，默认不下载整张播放列表。
-- 浏览器任务仍使用「配置 → 静默下载」专用保存目录（默认 `Downloads\\Silent`）；手动任务继续使用原来的「保存到」。两类任务共用主队列的下载并发、日志、重试及停止功能。
-- dotSharK 驻留系统托盘；浏览器右键发送时不会抢焦点，双击托盘即可打开原主界面；再启动 dotSharK.exe 会尝试恢复同一个窗口。扩展安装方法见 `BrowserExtension/README.md`。
-- 主窗口与播放列表选择窗口会记忆大小、位置和最大化状态；播放列表选择窗口首次打开宽度为 1200px。显示器布局变化后会自动调整到可见区域。
+- 主配置：程序目录中的 `dotSharK.ini`；默认下载目录：`Downloads/`；静默下载默认目录：`Downloads/Silent/`。
+- 浏览器任务记录：`SilentQueue/Pending/`、`SilentQueue/Active/`；托盘日志：`Logs/tray-ui.log`。
+- 浏览器 Native Host 清单保存在 `BrowserExtension/NativeMessaging/`；移动主程序后需重新运行浏览器插件注册。
+- 代理配置会以可携带的 URL 转义明文保存在 INI 中，**包含代理账号密码时请保护配置文件**。浏览器 Cookies 仍由浏览器管理；也可指定 Netscape Cookies 文件。
+- 绝对路径可能需要在移动程序后调整；不同程序目录使用各自的运行数据。程序不读取外部 yt-dlp 配置文件。
 
-## 从源码构建
+## 源码与构建
 
-源码位于 `src`。在安装了 .NET Framework 4.8 Developer Pack 的 Windows 环境中，使用 .NET SDK 构建：
+主程序在 `src/`，暗黑 UI 基础库及相关工程在 `ui-v2/`；`BrowserExtension/` 与 `BrowserExtensionFirefox/` 是浏览器扩展源码，`ci-tests/` 和 `.github/workflows/` 是自动化测试与构建工作流。
+
+在 Windows 上安装 .NET Framework 4.8 Developer Pack 和支持 MSBuild 的 .NET SDK 后运行：
 
 ```powershell
-dotnet build src\dotSharK.csproj -c Release
+dotnet build src/dotSharK.csproj -c Release
 ```
 
-构建输出位于 `src\bin\Release\dotSharK.exe`。项目不依赖 Visual Studio IDE。
+主程序输出到 `src/bin/Release/dotSharK.exe`。仓库根目录不保存编译产物，发布文件请使用 [Releases](https://github.com/rampageX/dotSharK/releases)。
 
-## 1.0.11 更新内容
+## 项目与依赖
 
-- 静默下载新增视频编码选择：HEVC、VP9、H264、AV1。
-- 所选编码不可用时按列表循环顺延；支持最高分辨率限制，并沿用帧率、HDR 和音频排序。
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp)：解析与下载引擎
+- [FFmpeg](https://ffmpeg.org/)：音视频混流与后处理
+- [aria2](https://github.com/aria2/aria2)：可选下载器
+- [Deno](https://deno.com/)：可选 JavaScript 运行时
 
-## 1.0.10 更新内容
-
-- 新增配置“选项”页，集中设置历史任务保留、最小化与关闭到托盘、同时下载数量以及视频质量列表限制。
-- 视频质量限制提供 TOP3 和不限制；已有历史任务、下载并发和设置继续保留。
-- 自定义 yt-dlp 命令行移至 YT-DLP 页，原有参数规则不变。
-- 将焦点边框与复选框悬停边框调整为柔和的灰绿色。
-
-## 1.0.9 更新内容
-
-- 新增 Firefox 系插件与插件注册，提供 Mozilla 签名的 Firefox 0.1.1 XPI，支持 Firefox 140 及以上版本。
-- 修复 Firefox Native Messaging 清单兼容问题，支持与 Chromium 系插件并存。
-- Firefox 和 Chromium 插件新增小鲨鱼图标。
-- 主窗口标题栏显示当前程序版本。
-
-## 1.0.8 更新内容
-
-- 新增浏览器插件配对页面，复制扩展 ID 并检测 Native Messaging；配置中增加“插件注册”，可按浏览器注册、单项删除或清空授权。
-- 哔哩哔哩分 P 列表解析和下载时更新视频标题，队列显示实际名称。
-- 静默下载遵循自身保存目录，并阻止自定义路径参数覆盖该目录。
-- “选择视频质量”的估算大小列按内容预留宽度，完整显示数值。
-
-## 1.0.7 更新内容
-
-- 将 DotSharK.UiFoundation.dll 嵌入 dotSharK.exe，从内存加载，不释放 DLL 到磁盘。
-- 正式包不再包含外置 UI DLL；主程序只需一个 EXE，浏览器插件和外部工具配置方式不变。
-- 保留 1.0.6 的便携化、完整列宽、重复下载、过程日志和动态并发队列。
-- 升级时退出旧程序，覆盖 EXE 后可删除旧 DotSharK.UiFoundation.dll，原路径无需重新注册浏览器插件。
-
-## 1.0.6 更新内容
-
-- 运行数据便携化：浏览器任务位于程序目录的 SilentQueue，托盘日志位于 Logs，Native Host 清单位于 BrowserExtension/NativeMessaging。
-- 代理设置可随 INI 跨用户和电脑携带；兼容读取原用户的旧加密设置，保存后使用便携格式（代理账号密码不再加密）。
-- 来源、质量方案、状态三列按完整文字及自绘留白保证列宽，视频列使用剩余空间。
-- 取消已下载档案拦截，允许重复提交、删除后重新下载及更换分辨率；不再读取 downloaded.txt。
-- 恢复浏览器下载过程日志和退出码；只有确认实际输出文件存在才标记完成。
-- 修复运行中新增任务不能使用空闲并发名额的问题，持续补位并遵守同时下载数上限。
-
-## 1.0.5 更新内容
-
-- 正式集成 UI V2：统一七个主要界面的暗黑主题、布局和控件。
-- 完善下载队列状态显示；新增可选的已完成任务保留，以及打开文件和下载目录。
-- 静默下载新增最高分辨率限制，保留原有 HDR、帧率、AV1 和音频策略。
-- 浏览器右键菜单支持页面、视频和链接，点击链接时发送目标网址。
-- 修复含 ™ 等 Unicode 字符的下载文件路径，并支持按视频 ID 找回旧任务文件。
-- 正式包包含 UI DLL 和浏览器插件；外部下载工具由用户自行配置。
-
-## 1.0.4 更新内容
-
-- 主窗口在前台时检测剪贴板里的单个 HTTP/HTTPS 链接，有新链接时“分析链接”按钮亮绿色闪烁提示。
-- 点击“分析链接”，自动粘贴剪贴板网址并立即开始解析，保留原有的视频/播放列表选择流程。
-- 剪贴板链接与地址栏相同时不再闪烁；手动粘贴相同链接立即停止提示。切换到后台或解析期间停止闪烁。
-- 仅检测链接文本，不自动联网或下载；保留 v1.0.3 全部功能。
-
-## 1.0.3 更新内容
-
-- 自绘下拉框支持鼠标悬停高亮，长格式名称提供完整提示；调整播放列表统一质量选项布局。
-- 视频质量限制可在 YT-DLP 配置中调整：默认三个不同分辨率档，设置为 0 展示所有档位（保留每档不同编码与 HDR 选项）。
-- 播放列表选择窗口首次宽度改为 1200px；主窗口和播放列表选择窗口会保存大小、位置和最大化状态。
-- 修复两个质量列表点击数据行时表头出现 Windows 蓝色高亮。
-- 修正主界面底栏位置、视频质量限制标签垂直对齐。
-- 修复 FFmpeg / FFprobe Nightly 版本识别与 FFmpeg-Builds 仓库迁移导致的更新检查错误。
-
-## 1.0.2 更新内容
-
-- 新增下载队列与播放列表批量选择、统一质量方案和自动创建播放列表子目录。
-- 增加队列停止、失败重试、单项右键重试，以及按 yt-dlp 实际输出更新的下载进度。
-- 外部工具页加入稳定版、Nightly/Canary 版本检查与更新，支持使用配置的代理和自定义工具路径。
-- 修复启动时下拉框和工具地址框自动选中文本导致的橙红选区底色。
-- 将保存目录行垂直居中在队列框与日志框之间，间距各 10px。
-- 保留暗色滚动条、统一控件高度和绿色强调色。
-
-yt-dlp 项目与使用说明：<https://github.com/yt-dlp/yt-dlp>
-
-
-## 便携运行
-
-任务记录：`SilentQueue/Pending`、`SilentQueue/Active`，不使用已下载档案拦截重复下载；托盘日志：`Logs/tray-ui.log`。配置与已完成任务仍位于 EXE 同级。不同程序目录独立运行。旧 AppData 记录不自动迁移。
-
-浏览器 Native Host 清单在 `BrowserExtension/NativeMessaging`；浏览器集成仍需注册，移动程序或换电脑需重跑安装脚本。自定义工具、Cookie、下载位置若配置为绝对路径，换盘或换电脑需调整；浏览器 Cookie 仍由浏览器自身管理。
-
-
-## 单 EXE 运行
-
-UI 程序集已嵌入 dotSharK.exe 并从内存加载，无需外置 DotSharK.UiFoundation.dll，也不会释放 UI DLL 到磁盘。覆盖 EXE 后可删除旧 UI DLL；浏览器插件和外部下载工具仍按原配置使用。
+许可证参见 [LICENSE](LICENSE)。历史版本功能及修复参见 [ChangeLog.md](ChangeLog.md)。
